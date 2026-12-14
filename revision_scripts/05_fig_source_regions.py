@@ -55,6 +55,16 @@ for r, city in enumerate(['Delhi', 'Kolkata', 'Mumbai']):
     ax.invert_yaxis(); ax.set_xlabel('Share of fires under plume footprints (%)')
     ax.spines[['top', 'right']].set_visible(False)
     ax.legend(frameon=False, fontsize=7, loc='lower right')
+    if city == 'Mumbai':   # close-up of the small shares (<5%) in the empty part of the panel
+        small = [t for t in top if sh.loc[t].max() < 5]
+        ins = ax.inset_axes([0.45, 0.36, 0.52, 0.34])
+        yy = np.arange(len(small))
+        for k, sea in enumerate(seasons):
+            ins.barh(yy + (k - 1) * 0.27, sh.loc[small, sea], height=0.27, color=cols[sea], edgecolor='0.3', lw=0.4)
+        ins.set_yticks(yy); ins.set_yticklabels([t.replace(', India', '') for t in small], fontsize=6.5)
+        ins.invert_yaxis(); ins.set_xlim(0, np.ceil(sh.loc[small].values.max() * 1.15))
+        ins.tick_params(axis='x', labelsize=6.5); ins.set_title('Close-up of the small shares (%)', fontsize=6.5, loc='left', pad=2)
+        ins.spines[['top', 'right']].set_visible(False); ins.patch.set_alpha(0)
     ax.set_title(f'({next(letters)}) {city}: fire share by state', loc='left', fontsize=8.5)
 cax = fig.add_axes([0.06, 0.05, 0.56, 0.011])
 cb = plt.colorbar(pc, cax=cax, orientation='horizontal', ticks=[3, 10, 100, 1000, 3000]); cb.set_ticklabels(['3', '10', '100', '1000', '3000']); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
