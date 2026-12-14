@@ -69,6 +69,9 @@ ax4.set_xticks(x); ax4.set_xticklabels(['Dec–Feb', 'Mar–May', 'Oct–Nov'])
 ax4.set_ylabel('Observed PM$_{2.5}$ increase on days with a\nfire plume over the city (%)')
 ax4.legend(frameon=False, fontsize=8, loc='upper left'); ax4.spines[['top', 'right']].set_visible(False)
 ax4.set_title('How much?', fontsize=10.5, weight='bold', loc='left')
-ax4.text(-0.05, -0.2, 'vs. plume-free days of the same month;\nstations 2017–2023; bars: 95% interval;\nDelhi Mar–May: fewer than 10 days', transform=ax4.transAxes, fontsize=7.2, color='0.3')
+few = [f"{c} {dict(DJF='Dec–Feb', MAM='Mar–May', ON='Oct–Nov')[e]}" for c in ['Delhi', 'Kolkata'] for e in SE
+       if inc[(inc.city == c) & (inc.season == e)].n.fillna(0).sum() < 10]
+note = 'vs. plume-free days of the same month;\nstations 2017–2023; bars: 95% interval' + (f';\nnot shown (fewer than 10 days): {", ".join(few)}' if few else '')
+ax4.text(-0.05, -0.2, note, transform=ax4.transAxes, fontsize=7.2, color='0.3')
 fig.savefig(f'{R}/figures/Graphical_abstract_data_based.png', dpi=300)
 print('ok')
