@@ -57,6 +57,15 @@ def city_legend(fig, y=0.985):
     fig.legend(handles=h, ncol=6, frameon=False, loc='upper center', bbox_to_anchor=(0.5, y), fontsize=8.5, handletextpad=0.3, columnspacing=1.2)
 
 
+def fire_lines(ax, f, levels):
+    """Thin contour lines on a lightly smoothed copy of a fire field, to outline the hotspots (raw cell counts give jagged lines)."""
+    from scipy.ndimage import gaussian_filter
+    v = gaussian_filter(np.nan_to_num(np.asarray(f, dtype=float)), sigma=0.8)
+    v = np.where(np.nan_to_num(np.asarray(f, dtype=float)) > 0, v, np.nan)   # no lines over cells without fires (sea)
+    cs = ax.contour(f.longitude, f.latitude, v, levels=levels, colors='0.2', linewidths=[0.35, 0.6, 0.8][:len(levels)], transform=PC, zorder=2)
+    return cs
+
+
 def mesh(ax, f, cmap, norm, lines=None):
     """Filled contours (smooth, no visible grid cells) with many levels taken from the norm, and thin contour lines."""
     if isinstance(norm, LogNorm):
@@ -68,7 +77,9 @@ def mesh(ax, f, cmap, norm, lines=None):
     else:
         lev, ext = np.linspace(norm.vmin, norm.vmax, 31), 'both'
     im = ax.contourf(f.longitude, f.latitude, f, levels=lev, cmap=cmap, norm=norm, extend=ext, transform=PC, zorder=1)
-    if lines is not None:
+    if lines is not None and isinstance(norm, LogNorm):
+        fire_lines(ax, f, lines)
+    elif lines is not None:
         ax.contour(f.longitude, f.latitude, f, levels=lines, colors='0.3', linewidths=0.3, transform=PC, zorder=2)
     return im
 
@@ -130,12 +141,12 @@ for var in ['pm2p5', 'pm10']:
 # fires: annual (Fig. S7) and monthly (Fig. S13) detections per 0.75° cell
 fy = fire_data['year']
 panels([fy.isel(year=k) for k in range(fy.year.size)], [f'({"abcdefghijk"[k]}) {int(y)}' for k, y in enumerate(fy.year.values)], 3,
-       dict(cmap=CMAP_F, norm=LogNorm(50, 1e4)), 'VIIRS fire detections per year per 0.75° cell', 'hotspots_india_year.jpg',
+       dict(cmap=CMAP_F, norm=LogNorm(50, 1e4), lines=[100, 1000, 5000]), 'VIIRS fire detections per year per 0.75° cell', 'hotspots_india_year.jpg',
        ticks=[50, 100, 1000, 10000], ticklabels=['50', '100', '1000', '10 000'], extend='max', size=(8.2, 11.5), cbh=0.03)
 fm = fire_data['month']   # total per calendar month / 11 years
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 panels([fm.isel(month=k) for k in range(12)], [f'({"abcdefghijkl"[k]}) {MON[k]}' for k in range(12)], 3,
-       dict(cmap=CMAP_F, norm=LogNorm(3, 1000)), 'VIIRS fire detections per month per 0.75° cell (2013–2023 mean)', 'hotspots_india_month.jpg',
+       dict(cmap=CMAP_F, norm=LogNorm(3, 1000), lines=[10, 100, 500]), 'VIIRS fire detections per month per 0.75° cell (2013–2023 mean)', 'hotspots_india_month.jpg',
        ticks=[3, 10, 100, 1000], ticklabels=['3', '10', '100', '1000'], extend='max', size=(8.2, 11.5), cbh=0.03)
 
 # composites (Fig. 6): mean concentration in the plumes and mean fire detections
@@ -148,7 +159,7 @@ for k, (var, t) in enumerate([('pm2p5', '(a) PM$_{2.5}$'), ('pm10', '(b) PM$_{10
         f = india_obj[f'{var}_india_composite'] * SCALE[var]
         im = mesh(ax, f.where(f > 0), **conc_kw(var)); lab, tk, ext, tl = UNIT[var], LEV[var][::2], 'both', None
     else:
-        im = mesh(ax, fire_data['mean'], cmap=CMAP_F, norm=LogNorm(50, 1e4)); lab, ext = 'Fire detections per year per 0.75° cell', 'max'
+        im = mesh(ax, fire_data['mean'], cmap=CMAP_F, norm=LogNorm(50, 1e4), lines=[100, 1000, 5000]); lab, ext = 'Fire detections per year per 0.75° cell', 'max'
         tk, tl = [50, 100, 1000, 10000], ['50', '100', '1000', '10 000']
     ax.set_title(t, loc='left', fontsize=9.5)
     cb = fig.colorbar(im, cax=fig.add_subplot(gs[3 * r + 1, c]), orientation='horizontal', extend=ext, ticks=tk)

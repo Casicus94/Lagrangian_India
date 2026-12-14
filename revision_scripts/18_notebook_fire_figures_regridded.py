@@ -181,6 +181,9 @@ for i, tmp in enumerate(seasons):
     ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7', zorder=0)
     im = ax.contourf(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), levels=np.logspace(np.log10(0.1), np.log10(50), 31), norm=norm,
                      cmap=cmap_f, extend='max', transform=ccrs.PlateCarree(), zorder=1)   # smooth, as all the other maps
+    from scipy.ndimage import gaussian_filter   # thin lines at 1, 10 and 30 detections per day outline the hotspots (smoothed: raw cells give jagged lines)
+    ax.contour(tmp.longitude, tmp.latitude, np.where(np.nan_to_num(tmp.values.astype(float)) > 0, gaussian_filter(np.nan_to_num(tmp.values.astype(float)), sigma=0.8), np.nan), levels=[1, 10, 30],
+               colors='0.2', linewidths=[0.35, 0.6, 0.8], transform=ccrs.PlateCarree(), zorder=2)
     ax.add_feature(cfeature.COASTLINE, lw=0.5, zorder=2)
     ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3', zorder=2)
     ax.add_geometries(ind_states, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.25, zorder=2)
