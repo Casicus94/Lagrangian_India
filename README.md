@@ -8,3 +8,7 @@ This notebook implements the Lagrangian plume identification framework used to d
 
 ### Validate_CAMS_and_baseline.ipynb
 This notebook evaluates the performance of the CAMS atmospheric composition data used in the study. It compares model-derived pollutant concentrations with ground-based observations from monitoring stations in six major Indian cities (Bengaluru, Chennai, Delhi, Hyderabad, Kolkata, and Mumbai). The script computes a suite of statistical performance metrics (e.g., normalized mean bias, RMSE, correlation coefficient, FAC2, index of agreement) and assesses the ability of the dataset to reproduce observed pollution variability. Additionally, it constructs baseline pollution estimates and diagnostic plots that are used to evaluate model performance and support the interpretation of the Lagrangian plume analysis.
+
+## Revision scripts
+
+The scripts added during the revision (source regions, increase on fire-plume days, CAMS evaluation, tables and figures) are in [`revision_scripts/`](revision_scripts/README.md).
