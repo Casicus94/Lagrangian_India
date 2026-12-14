@@ -19,6 +19,8 @@ Paths at the top of each script (`BASE`) point to the local data folders and mus
 | `15_fig_plume_day_increase.py` | Fig. 11 / Fig. S31: increase on fire-plume days |
 | `16_cams_eval_all_years.py` | Table S5: evaluation of CAMS against the station city means, 2017–2023 and 2023 |
 | `17_correlation_summary.py` | Table S6: regional summary of the grid-point fire–pollution correlations |
+| `19_leadlag_composites.py` | Fig. 10 / Figs. S25–S26: lead–lag composites of the plume-mean concentration around the arrival (24-h running mean, bootstrap 95% interval over plumes, n per composite; method of Casallas et al., 2026) and pooled test of the timing of the maximum |
+| `20_plume_directions.py` | Fig. 8 / Figs. S20–S24: starting sector and origin distance of the same plumes as in script 19 |
 | `18_notebook_fire_figures_regridded.py` | Fire-dependent figures of `Diagnostics_plumes_India.ipynb` (Figs. 4, 6, 7, S7, S13, S16, S17) re-made with the re-gridded fire file |
 
 Typical order: `00` → `01` → `03` → `14` (run for `pm2p5` and `co`; optional second argument = minimum number of fire detections, default 10) → figures and tables.
