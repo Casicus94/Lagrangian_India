@@ -27,7 +27,7 @@ axs[0, 0].legend(ncol=4, fontsize=9, frameon=False, loc='upper right')
 for r in range(2):
     lo_ = min(axs[r, 0].get_ylim()[0], axs[r, 1].get_ylim()[0]); hi_ = max(axs[r, 0].get_ylim()[1], axs[r, 1].get_ylim()[1])
     for c in range(2): axs[r, c].set_ylim(lo_, hi_ + (0.08 * (hi_ - lo_) if r == 0 else 0))
-fig.suptitle(f'{name} on fire-plume days minus plume-free days of the same month', fontsize=11.5)
+# no figure title: it is given in the caption
 fig.tight_layout()
 out = D + ('figures/Fig11_plume_day_increase.jpg' if VAR == 'pm2p5' else f'figures/FigS31_plume_day_increase_{VAR}.jpg')
 fig.savefig(out, dpi=300); print(out)

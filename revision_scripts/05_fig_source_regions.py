@@ -23,7 +23,7 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
         ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3')
         ax.add_geometries(ind, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.3)
         Z = fp[f'{city}_{sea}'].where(fp[f'{city}_{sea}'] > 0)
-        pc = ax.contourf(fp.longitude, fp.latitude, Z, levels=np.logspace(0, np.log10(3000), 31), norm=LogNorm(1, 3000), cmap='YlOrRd', extend='max', transform=ccrs.PlateCarree())  # smooth, as all maps
+        pc = ax.contourf(fp.longitude, fp.latitude, Z, levels=np.logspace(np.log10(3), np.log10(3000), 31), norm=LogNorm(3, 3000), cmap='YlOrRd', extend='max', transform=ccrs.PlateCarree())  # smooth, as all maps
         a = arr[(arr.city == city) & (arr.season == sea)]
         ax.scatter(a.olon + np.random.default_rng(1).normal(0, 0.12, len(a)), a.olat + np.random.default_rng(2).normal(0, 0.12, len(a)),
                    s=5, c='navy', alpha=0.45, lw=0, transform=ccrs.PlateCarree(), label='Plume origin (centroid at genesis)')
@@ -55,6 +55,6 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
     ax.legend(frameon=False, fontsize=7, loc='lower right')
     ax.set_title(f'({next(letters)}) {city}: fire share by state', loc='left', fontsize=8.5)
 cax = fig.add_axes([0.06, 0.075, 0.56, 0.016])
-cb = plt.colorbar(pc, cax=cax, orientation='horizontal', ticks=[1, 10, 100, 1000]); cb.set_ticklabels(['1', '10', '100', '1000']); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
+cb = plt.colorbar(pc, cax=cax, orientation='horizontal', ticks=[3, 10, 100, 1000, 3000]); cb.set_ticklabels(['3', '10', '100', '1000', '3000']); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
 fig.savefig(f'{BASE}/figures/' + ('Fig09_source_regions_Delhi_Kolkata.jpg' if VAR == 'pm2p5' else f'FigS29_source_regions_Delhi_Kolkata_{VAR}.jpg'), dpi=300)
 print('ok')

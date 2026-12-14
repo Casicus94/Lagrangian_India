@@ -170,7 +170,7 @@ CITIES = {'Delhi': (28.61, 77.21, '^'), 'Kolkata': (22.57, 88.36, '*'), 'Mumbai'
           'Hyderabad': (17.39, 78.49, 'v'), 'Bengaluru': (12.97, 77.59, 'o'), 'Chennai': (13.08, 80.27, 's')}
 shp = shpreader.Reader(shpreader.natural_earth('10m', 'cultural', 'admin_1_states_provinces_lakes'))
 ind_states = [r.geometry for r in shp.records() if r.attributes['admin'] == 'India']
-norm = mcolors.LogNorm(0.05, 200)
+norm = mcolors.LogNorm(0.1, 50)
 cmap_f = plt.get_cmap('YlOrRd').copy(); cmap_f.set_under('w')
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 9})
 fig = plt.figure(figsize=(8.2, 8.6))
@@ -179,7 +179,7 @@ for i, tmp in enumerate(seasons):
     ax = plt.subplot(gs[i], projection=ccrs.PlateCarree())
     ax.set_extent([66, 98, 6, 36.5], crs=ccrs.PlateCarree())
     ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7', zorder=0)
-    im = ax.contourf(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), levels=np.logspace(np.log10(0.05), np.log10(200), 31), norm=norm,
+    im = ax.contourf(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), levels=np.logspace(np.log10(0.1), np.log10(50), 31), norm=norm,
                      cmap=cmap_f, extend='max', transform=ccrs.PlateCarree(), zorder=1)   # smooth, as all the other maps
     ax.add_feature(cfeature.COASTLINE, lw=0.5, zorder=2)
     ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3', zorder=2)
@@ -196,7 +196,7 @@ for i, tmp in enumerate(seasons):
         fig.legend(ncol=6, frameon=False, loc='upper center', bbox_to_anchor=(0.52, 0.985), fontsize=8.5, handletextpad=0.3, columnspacing=1.2)
 cax = plt.subplot(gs[2, :])
 bar = plt.colorbar(im, cax=cax, orientation='horizontal')
-bar.set_ticks([0.1, 1, 10, 100]); bar.set_ticklabels(['0.1', '1', '10', '100'])
+bar.set_ticks([0.1, 1, 10, 50]); bar.set_ticklabels(['0.1', '1', '10', '50'])
 bar.set_label('VIIRS fire detections per day per 0.75° cell (2013–2023 seasonal mean)')
 plt.savefig(f'/Users/acasalla/Documents/Postdoc_MSCA-Bridge/India_Lagrangian_PM/Revision_ESEV/figures/regridded/hotspots_india_seasons.jpg', bbox_inches='tight', dpi=300)
 

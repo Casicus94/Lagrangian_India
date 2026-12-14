@@ -33,7 +33,8 @@ CMAP_R = LinearSegmentedColormap.from_list('corr', ['darkgoldenrod', 'white', 'd
 UNIT = {'pm2p5': 'PM$_{2.5}$ (µg m$^{-3}$)', 'pm10': 'PM$_{10}$ (µg m$^{-3}$)', 'co': 'CO (mg kg$^{-1}$)'}
 NAME = {'pm2p5': 'PM$_{2.5}$', 'pm10': 'PM$_{10}$', 'co': 'CO'}
 SCALE = {'pm2p5': 1, 'pm10': 1, 'co': 1e-3}       # CO in the label files is CAMS (kg kg-1) x 1e9
-LEV = {'pm2p5': [100, 150, 200, 250, 300, 350, 400], 'pm10': [150, 200, 250, 300, 350, 400, 450], 'co': [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]}  # as in the first version
+# limits from the 5th to about the 99th percentile of the plume means (the 97th-percentile threshold sets the lower end)
+LEV = {'pm2p5': [150, 175, 200, 225, 250, 275, 300, 325, 350], 'pm10': [200, 250, 300, 350, 400, 450, 500], 'co': [1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0]}
 SEAS = ['DJF', 'MAM', 'JJAS', 'ON']
 
 
@@ -129,13 +130,13 @@ for var in ['pm2p5', 'pm10']:
 # fires: annual (Fig. S7) and monthly (Fig. S13) detections per 0.75° cell
 fy = fire_data['year']
 panels([fy.isel(year=k) for k in range(fy.year.size)], [f'({"abcdefghijk"[k]}) {int(y)}' for k, y in enumerate(fy.year.values)], 3,
-       dict(cmap=CMAP_F, norm=LogNorm(1, 1e4)), 'VIIRS fire detections per year per 0.75° cell', 'hotspots_india_year.jpg',
-       ticks=[1, 10, 100, 1000, 10000], ticklabels=['1', '10', '100', '1000', '10 000'], extend='max', size=(8.2, 11.5), cbh=0.03)
+       dict(cmap=CMAP_F, norm=LogNorm(50, 1e4)), 'VIIRS fire detections per year per 0.75° cell', 'hotspots_india_year.jpg',
+       ticks=[50, 100, 1000, 10000], ticklabels=['50', '100', '1000', '10 000'], extend='max', size=(8.2, 11.5), cbh=0.03)
 fm = fire_data['month']   # total per calendar month / 11 years
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 panels([fm.isel(month=k) for k in range(12)], [f'({"abcdefghijkl"[k]}) {MON[k]}' for k in range(12)], 3,
-       dict(cmap=CMAP_F, norm=LogNorm(0.3, 3000)), 'VIIRS fire detections per month per 0.75° cell (2013–2023 mean)', 'hotspots_india_month.jpg',
-       ticks=[1, 10, 100, 1000], ticklabels=['1', '10', '100', '1000'], extend='both', size=(8.2, 11.5), cbh=0.03)
+       dict(cmap=CMAP_F, norm=LogNorm(3, 1000)), 'VIIRS fire detections per month per 0.75° cell (2013–2023 mean)', 'hotspots_india_month.jpg',
+       ticks=[3, 10, 100, 1000], ticklabels=['3', '10', '100', '1000'], extend='max', size=(8.2, 11.5), cbh=0.03)
 
 # composites (Fig. 6): mean concentration in the plumes and mean fire detections
 fig = plt.figure(figsize=(8.2, 8.8))
@@ -145,10 +146,10 @@ for k, (var, t) in enumerate([('pm2p5', '(a) PM$_{2.5}$'), ('pm10', '(b) PM$_{10
     ax = fig.add_subplot(gs[3 * r, c], projection=PC); base(ax, left=(c == 0), bottom=True)
     if var:
         f = india_obj[f'{var}_india_composite'] * SCALE[var]
-        im = mesh(ax, f.where(f > 0), **conc_kw(var)); lab, tk, ext, tl = UNIT[var], LEV[var], 'both', None
+        im = mesh(ax, f.where(f > 0), **conc_kw(var)); lab, tk, ext, tl = UNIT[var], LEV[var][::2], 'both', None
     else:
-        im = mesh(ax, fire_data['mean'], cmap=CMAP_F, norm=LogNorm(1, 3e4)); lab, ext = 'Fire detections per year per 0.75° cell', 'max'
-        tk, tl = [1, 10, 100, 1000, 10000], ['1', '10', '100', '1000', '10 000']
+        im = mesh(ax, fire_data['mean'], cmap=CMAP_F, norm=LogNorm(50, 1e4)); lab, ext = 'Fire detections per year per 0.75° cell', 'max'
+        tk, tl = [50, 100, 1000, 10000], ['50', '100', '1000', '10 000']
     ax.set_title(t, loc='left', fontsize=9.5)
     cb = fig.colorbar(im, cax=fig.add_subplot(gs[3 * r + 1, c]), orientation='horizontal', extend=ext, ticks=tk)
     if tl: cb.set_ticklabels(tl)
