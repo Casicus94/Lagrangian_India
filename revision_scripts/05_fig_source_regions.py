@@ -23,7 +23,7 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
         ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3')
         ax.add_geometries(ind, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.3)
         Z = fp[f'{city}_{sea}'].where(fp[f'{city}_{sea}'] > 0)
-        pc = ax.pcolormesh(fp.longitude, fp.latitude, Z, norm=LogNorm(1, 3000), cmap='YlOrRd', transform=ccrs.PlateCarree(), shading='nearest')
+        pc = ax.contourf(fp.longitude, fp.latitude, Z, levels=np.logspace(0, np.log10(3000), 31), norm=LogNorm(1, 3000), cmap='YlOrRd', extend='max', transform=ccrs.PlateCarree())  # smooth, as all maps
         a = arr[(arr.city == city) & (arr.season == sea)]
         ax.scatter(a.olon + np.random.default_rng(1).normal(0, 0.12, len(a)), a.olat + np.random.default_rng(2).normal(0, 0.12, len(a)),
                    s=5, c='navy', alpha=0.45, lw=0, transform=ccrs.PlateCarree(), label='Plume origin (centroid at genesis)')
@@ -45,16 +45,16 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
     top = sh.max(axis=1).sort_values(ascending=False).head(7).index
     sh = sh.loc[top]
     y = np.arange(len(top))
-    cols = {'DJF': '#4575b4', 'MAM': '#fdae61', 'ON': '#d73027'}
+    cols = {'DJF': 'lightsalmon', 'MAM': 'lightskyblue', 'ON': 'red'}   # season colours as in Fig. 11
     for k, sea in enumerate(seasons):
         n = int(st[(st.city == city) & (st.season == sea)].fires.sum())
-        ax.barh(y + (k - 1) * 0.27, sh[sea], height=0.27, color=cols[sea], label=f'{sea} (fires = {n:,})')
+        ax.barh(y + (k - 1) * 0.27, sh[sea], height=0.27, color=cols[sea], edgecolor='0.3', lw=0.4, label=f'{sea} (fires = {n:,})')
     ax.set_yticks(y); ax.set_yticklabels([t.replace(', India', '').replace('Ocean/other', 'Ocean/other') for t in top], fontsize=7.5)
     ax.invert_yaxis(); ax.set_xlabel('Share of fires under plume footprints (%)')
     ax.spines[['top', 'right']].set_visible(False)
     ax.legend(frameon=False, fontsize=7, loc='lower right')
     ax.set_title(f'({next(letters)}) {city}: fire share by state', loc='left', fontsize=8.5)
 cax = fig.add_axes([0.06, 0.075, 0.56, 0.016])
-cb = plt.colorbar(pc, cax=cax, orientation='horizontal'); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
+cb = plt.colorbar(pc, cax=cax, orientation='horizontal', ticks=[1, 10, 100, 1000]); cb.set_ticklabels(['1', '10', '100', '1000']); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
 fig.savefig(f'{BASE}/figures/' + ('Fig09_source_regions_Delhi_Kolkata.jpg' if VAR == 'pm2p5' else f'FigS29_source_regions_Delhi_Kolkata_{VAR}.jpg'), dpi=300)
 print('ok')
