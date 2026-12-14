@@ -1,4 +1,4 @@
-"""New Fig. 10: source regions of PM2.5 plumes reaching Delhi and Kolkata on polluted days."""
+"""Fig. 9: source regions of the PM2.5 plumes reaching Delhi, Kolkata, and Mumbai on polluted days."""
 import pandas as pd, numpy as np, xarray as xr, matplotlib.pyplot as plt, cartopy.crs as ccrs, cartopy.feature as cfeature
 import cartopy.io.shapereader as shpreader
 from matplotlib.colors import LogNorm
@@ -9,16 +9,18 @@ plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 8.5})
 fp = xr.open_dataset(f'{BASE}/data/plume_footprint_fires_{VAR}.nc')
 arr = pd.read_csv(f'{BASE}/data/plume_arrivals_{VAR}.csv'); arr = arr[arr.polluted]
 st = pd.read_csv(f'{BASE}/data/plume_fires_by_state_{VAR}.csv'); st = st[st.polluted]
-CIT = {'Delhi': (28.61, 77.21, '^'), 'Kolkata': (22.57, 88.36, '*')}
+CIT = {'Delhi': (28.61, 77.21, '^'), 'Kolkata': (22.57, 88.36, '*'), 'Mumbai': (19.08, 72.88, 'D')}
+SEAS = {'Delhi': ['DJF', 'ON'], 'Kolkata': ['DJF', 'ON'], 'Mumbai': ['DJF', 'MAM']}   # Mumbai: its plume seasons (few plumes in ON)
+EXT = {'Delhi': [68, 97, 16, 35.5], 'Kolkata': [68, 97, 16, 35.5], 'Mumbai': [69.5, 78.5, 15.5, 21.55]}   # Mumbai zoomed, same aspect
 shp = shpreader.Reader(shpreader.natural_earth('10m', 'cultural', 'admin_1_states_provinces_lakes'))
 ind = [r.geometry for r in shp.records() if r.attributes['admin'] in ('India', 'Pakistan', 'Bangladesh', 'Nepal')]
-fig = plt.figure(figsize=(11, 7.2))
-letters = iter('abcdef')
-for r, city in enumerate(['Delhi', 'Kolkata']):
+fig = plt.figure(figsize=(11, 10.6))
+letters = iter('abcdefghi')
+for r, city in enumerate(['Delhi', 'Kolkata', 'Mumbai']):
     la0, lo0, mk = CIT[city]
-    for c, sea in enumerate(['DJF', 'ON']):
-        ax = fig.add_axes([0.04 + c * 0.30, 0.57 - r * 0.43, 0.28, 0.35], projection=ccrs.PlateCarree())
-        ax.set_extent([68, 97, 16, 35.5])
+    for c, sea in enumerate(SEAS[city]):
+        ax = fig.add_axes([0.04 + c * 0.30, 0.705 - r * 0.29, 0.28, 0.238], projection=ccrs.PlateCarree())
+        ax.set_extent(EXT[city])
         ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7'); ax.add_feature(cfeature.COASTLINE, lw=0.5)
         ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3')
         ax.add_geometries(ind, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.3)
@@ -35,14 +37,14 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
         if r == 0 and c == 0:
             ax.legend(loc='lower left', fontsize=7, frameon=True, markerscale=3)
     # bar chart of state shares
-    ax = fig.add_axes([0.74, 0.59 - r * 0.43, 0.24, 0.31])
+    ax = fig.add_axes([0.74, 0.72 - r * 0.29, 0.24, 0.21])
     seasons = ['DJF', 'MAM', 'ON']
     sh = {}
     for sea in seasons:
         g = st[(st.city == city) & (st.season == sea)].groupby('state').fires.sum()
         sh[sea] = g / g.sum() * 100 if g.sum() > 0 else g
     sh = pd.DataFrame(sh).fillna(0)
-    top = sh.max(axis=1).sort_values(ascending=False).head(7).index
+    top = sh.max(axis=1).sort_values(ascending=False); top = top[top >= 0.5].head(7).index   # states with at least 0.5% of the fires
     sh = sh.loc[top]
     y = np.arange(len(top))
     cols = {'DJF': 'lightsalmon', 'MAM': 'lightskyblue', 'ON': 'red'}   # season colours as in Fig. 11
@@ -54,7 +56,7 @@ for r, city in enumerate(['Delhi', 'Kolkata']):
     ax.spines[['top', 'right']].set_visible(False)
     ax.legend(frameon=False, fontsize=7, loc='lower right')
     ax.set_title(f'({next(letters)}) {city}: fire share by state', loc='left', fontsize=8.5)
-cax = fig.add_axes([0.06, 0.075, 0.56, 0.016])
+cax = fig.add_axes([0.06, 0.05, 0.56, 0.011])
 cb = plt.colorbar(pc, cax=cax, orientation='horizontal', ticks=[3, 10, 100, 1000, 3000]); cb.set_ticklabels(['3', '10', '100', '1000', '3000']); cb.set_label('Fire detections under plumes reaching the city on polluted days (sum 2013–2023, per 0.75° cell)', fontsize=7.5)
 fig.savefig(f'{BASE}/figures/' + ('Fig09_source_regions_Delhi_Kolkata.jpg' if VAR == 'pm2p5' else f'FigS29_source_regions_Delhi_Kolkata_{VAR}.jpg'), dpi=300)
 print('ok')
