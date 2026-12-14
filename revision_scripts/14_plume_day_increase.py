@@ -80,6 +80,6 @@ for city, (cla, clo) in CITIES.items():
                                  frac_plume_days=100 * n_avail / max(ndays, 1), **summarize(q)))
     print(city, 'done')
 t = pd.DataFrame(rows)
-t.to_csv(f'{OUT}/plume_day_increase_{VAR}.csv', index=False)
+t.to_csv(f'{OUT}/plume_day_increase_{VAR}' + ('' if NFIRE == 10 else f'_nfire{NFIRE}') + '.csv', index=False)
 pd.set_option('display.width', 250)
 print(t.round(1).to_string())

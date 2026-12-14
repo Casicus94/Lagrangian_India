@@ -11,7 +11,7 @@ OUT = f'{BASE}/Revision_ESEV/data'
 CITIES = {'Delhi': (28.61, 77.21), 'Kolkata': (22.57, 88.36), 'Mumbai': (19.08, 72.88),
           'Bengaluru': (12.97, 77.59), 'Chennai': (13.08, 80.27), 'Hyderabad': (17.39, 78.49)}
 SEAS = {'DJF': [12, 1, 2], 'MAM': [3, 4, 5], 'JJAS': [6, 7, 8, 9], 'ON': [10, 11]}
-fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_combined.nc').Hotspots.load()
+fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_VIIRS_type0_regridded.nc').Hotspots.load()
 fire = fire.sortby('latitude')
 
 def anomalies(da):

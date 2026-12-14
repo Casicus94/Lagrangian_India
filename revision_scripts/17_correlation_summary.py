@@ -14,7 +14,7 @@ REG = {'North-western IGP (Punjab, Haryana, Delhi)': (27.5, 32.5, 73.0, 78.0),
        'Southern India': (8.0, 18.0, 74.0, 81.0)}
 CITIES = {'Delhi': (28.61, 77.21), 'Kolkata': (22.57, 88.36), 'Mumbai': (19.08, 72.88),
           'Hyderabad': (17.39, 78.49), 'Bengaluru': (12.97, 77.59), 'Chennai': (13.08, 80.27)}
-fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_combined.nc').Hotspots.sortby('latitude').load()
+fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_VIIRS_type0_regridded.nc').Hotspots.sortby('latitude').load()
 shp = gpd.read_file('~/.local/share/cartopy/shapefiles/natural_earth/cultural/ne_10m_admin_0_countries.shp')
 india = shp[shp.ADMIN == 'India'].geometry.unary_union
 LO, LA = np.meshgrid(fire.longitude.values, fire.latitude.values)

@@ -24,7 +24,7 @@ O = lab.Objects.values  # (t, lat, lon)
 conc = lab[VAR].values
 print('loaded', O.shape)
 slices = ndimage.find_objects(O)
-fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_combined.nc').Hotspots
+fire = xr.open_dataset(f'{BASE}/Indian_fires/Hotspots_count_2013-2023_India_VIIRS_type0_regridded.nc').Hotspots
 fire = fire.sel(latitude=lats, method='nearest').load()  # same orientation as labels
 fdays = pd.to_datetime(fire.time.values)
 F = fire.values

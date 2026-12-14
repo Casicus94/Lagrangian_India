@@ -5,6 +5,7 @@ Paths at the top of each script (`BASE`) point to the local data folders and mus
 
 | Script | Purpose |
 |---|---|
+| `00_regrid_viirs_cams_grid.py` | Re-grids the VIIRS 375 m vegetation-fire detections to the 0.75° CAMS grid (nearest cell, detections outside the domain discarded). Replaces the gridded fire file of the first version, which accumulated out-of-domain fires in the border cells |
 | `01_viirs_preprocess.py` | Pre-processes the VIIRS S-NPP 375 m active-fire archive (NASA FIRMS); vegetation fires only (type 0) |
 | `02_source_regions.py` | Lagged anomaly correlation between gridded fires and city concentrations (exploratory) |
 | `03_plume_sources.py` | Plume arrivals at each city, plume origin, distance and bearing, and VIIRS fires under the plume footprint by state/country |
@@ -18,5 +19,6 @@ Paths at the top of each script (`BASE`) point to the local data folders and mus
 | `15_fig_plume_day_increase.py` | Fig. 11 / Fig. S31: increase on fire-plume days |
 | `16_cams_eval_all_years.py` | Table S5: evaluation of CAMS against the station city means, 2017–2023 and 2023 |
 | `17_correlation_summary.py` | Table S6: regional summary of the grid-point fire–pollution correlations |
+| `18_notebook_fire_figures_regridded.py` | Fire-dependent figures of `Diagnostics_plumes_India.ipynb` (Figs. 4, 6, 7, S7, S13, S16, S17) re-made with the re-gridded fire file |
 
-Typical order: `01` → `03` → `14` (run for `pm2p5` and `co`; optional second argument = minimum number of fire detections, default 10) → figures and tables.
+Typical order: `00` → `01` → `03` → `14` (run for `pm2p5` and `co`; optional second argument = minimum number of fire detections, default 10) → figures and tables.
