@@ -163,77 +163,42 @@ import matplotlib.colors as mcolors
 from cartopy.io import shapereader
 from matplotlib.colors import LinearSegmentedColormap
 
-# ---- cell 7
+# ---- cell 7 (Fig. 4, restyled to match Fig. 1: same palette, log colour bar, state borders and city markers)
 seasons = [fire_data['custom_season_rate_per_month'][0], fire_data['custom_season_rate_per_month'][2], fire_data['custom_season_rate_per_month'][1], fire_data['custom_season_rate_per_month'][3]]
-titles = ['(a) DJF','(b) MAM','(c) JJAS','(d) ON']
-cmap_h = LinearSegmentedColormap.from_list('', ['w','red', 'darkred'])
-
-# Logarithmic levels for contour and colorbar
-#lev = np.logspace(np.log10(1), np.log10(3000), num=150)  # Logarithmic scale for levels
-#lev_con = np.logspace(np.log10(1), np.log10(3000), num=20)  # Logarithmic contour levels
-
-lev = np.arange(0,101,1)
-lev_con = np.arange(0,101,5)
-
-# Define marker types for each city
-marker_symbols = ['o', 's', '^', 'v', '*', 'D']
-city_markers = dict(zip(city_coords['City'], marker_symbols))
-
-# Store handles for the legend (to add only once)
-legend_handles = []
-
-# Set up figure and grid spec
-fig = plt.figure(figsize=(8,8))
-gs = GridSpec(3, 2, left=0.09, right=0.95, hspace=0.2, wspace=0.1, top=0.9, bottom=0.08, height_ratios=[1, 1, 0.1])
-
+titles = ['(a) DJF', '(b) MAM', '(c) JJAS', '(d) ON']
+CITIES = {'Delhi': (28.61, 77.21, '^'), 'Kolkata': (22.57, 88.36, '*'), 'Mumbai': (19.08, 72.88, 'D'),
+          'Hyderabad': (17.39, 78.49, 'v'), 'Bengaluru': (12.97, 77.59, 'o'), 'Chennai': (13.08, 80.27, 's')}
+shp = shpreader.Reader(shpreader.natural_earth('10m', 'cultural', 'admin_1_states_provinces_lakes'))
+ind_states = [r.geometry for r in shp.records() if r.attributes['admin'] == 'India']
+norm = mcolors.LogNorm(0.05, 200)
+cmap_f = plt.get_cmap('YlOrRd').copy(); cmap_f.set_under('w')
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 9})
+fig = plt.figure(figsize=(8.2, 8.6))
+gs = GridSpec(3, 2, left=0.08, right=0.97, hspace=0.12, wspace=0.06, top=0.92, bottom=0.07, height_ratios=[1, 1, 0.045])
 for i, tmp in enumerate(seasons):
     ax = plt.subplot(gs[i], projection=ccrs.PlateCarree())
-    
-    # Use LogNorm for logarithmic color scaling
-    norm = mcolors.LogNorm(vmin=1, vmax=3000)
-    
-    im = plt.contourf(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), transform=ccrs.PlateCarree(),
-                      cmap=cmap_h, extend='max', levels=lev)#, norm=norm)
-    
-    im2 = plt.contour(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), transform=ccrs.PlateCarree(),
-                      colors='darkred', linewidths=0.25, levels=lev_con)#, norm=norm)
-    
-    plt.clabel(im2, fontsize=6, inline=1, fmt='%1.0f')
-    plt.title(titles[i], loc='left')
-    
-    gl = ax.gridlines(crs = ccrs.PlateCarree(), draw_labels = True, color='k', alpha = 0.5, linestyle = '--', linewidth = 0.5)
-    
+    ax.set_extent([66, 98, 6, 36.5], crs=ccrs.PlateCarree())
+    ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7', zorder=0)
+    im = ax.pcolormesh(tmp.longitude, tmp.latitude, tmp.where(tmp > 0), norm=norm, cmap=cmap_f,
+                       transform=ccrs.PlateCarree(), shading='nearest', zorder=1)
+    ax.add_feature(cfeature.COASTLINE, lw=0.5, zorder=2)
+    ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3', zorder=2)
+    ax.add_geometries(ind_states, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.25, zorder=2)
+    for c, (la, lo, mk) in CITIES.items():
+        ax.plot(lo, la, mk, ms=7 if mk != '*' else 9, mfc='k' if c in ('Delhi', 'Kolkata') else 'w', mec='k', mew=0.9,
+                transform=ccrs.PlateCarree(), zorder=3, label=c if i == 0 else None)
+    gl = ax.gridlines(draw_labels=True, lw=0.2, color='0.5', alpha=0.5)
+    gl.top_labels = gl.right_labels = False
+    if i in (0, 1): gl.bottom_labels = False
+    if i in (1, 3): gl.left_labels = False
+    ax.set_title(titles[i], loc='left', fontsize=10)
     if i == 0:
-        gl.right_labels = False; gl.bottom_labels = False
-    elif i == 1:
-        gl.bottom_labels = False; gl.left_labels = False
-    elif i == 2:
-        gl.top_labels = False; gl.right_labels = False
-    elif i == 3:
-        gl.top_labels = False; gl.left_labels = False
-    
-    #ax.add_feature(cfeature.BORDERS, linewidth = 0.25)
-    ax.add_feature(cfeature.COASTLINE, linewidth = 0.75)
-    ax.add_feature(cfeature.OCEAN)
-    ax.set_extent([97.95, 63.45, 4.9, 35.65]) #lons then lats
-
-    # Plot cities
-    for idx, row in city_coords.iterrows():
-        ax.scatter(row['lon'], row['lat'], marker=marker_symbols[idx], facecolors='none', edgecolors='k', s=60,
-                   transform=ccrs.PlateCarree(), label=row['City'] if i == 0 else "", linewidths = 2)
-    if i == 0:
-        plt.legend(ncol = 3, frameon = False, loc = 'upper center', bbox_to_anchor = (1.1,1.4))
-
-# Create colorbar at the bottom
-cax = plt.subplot(gs[2, 0:])
-bar = plt.colorbar(im, cax=cax, extend='max', orientation='horizontal', pad=0.05)
-
-# Label for colorbar
-bar.set_label('Mean number of Hotspots', fontsize=12)
-bar_ticks = np.array(np.arange(0,101,10))  # Adjust the ticks you want to display
-bar.set_ticks(bar_ticks)
-bar.set_ticklabels([f'{int(tick):d}' for tick in bar_ticks])
-plt.savefig(f'/Users/acasalla/Documents/Postdoc_MSCA-Bridge/India_Lagrangian_PM/Revision_ESEV/figures/regridded/hotspots_india_seasons.jpg', bbox_inches = 'tight', dpi = 300)
+        fig.legend(ncol=6, frameon=False, loc='upper center', bbox_to_anchor=(0.52, 0.985), fontsize=8.5, handletextpad=0.3, columnspacing=1.2)
+cax = plt.subplot(gs[2, :])
+bar = plt.colorbar(im, cax=cax, orientation='horizontal', extend='both')
+bar.set_ticks([0.1, 1, 10, 100]); bar.set_ticklabels(['0.1', '1', '10', '100'])
+bar.set_label('VIIRS fire detections per day per 0.75° cell (2013–2023 seasonal mean)')
+plt.savefig(f'/Users/acasalla/Documents/Postdoc_MSCA-Bridge/India_Lagrangian_PM/Revision_ESEV/figures/regridded/hotspots_india_seasons.jpg', bbox_inches='tight', dpi=300)
 
 # ---- cell 8
 titles = ['(a) 2013','(b) 2014','(c) 2015','(d) 2016','(e) 2017','(f) 2018','(g) 2019','(h) 2020','(i) 2021','(j) 2022','(k) 2023','(l)']
