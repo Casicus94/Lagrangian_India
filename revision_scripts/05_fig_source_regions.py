@@ -66,7 +66,7 @@ for r, city in enumerate(['Delhi', 'Kolkata', 'Mumbai']):
     nf = '; '.join(f'{sea} {int(st[(st.city == city) & (st.season == sea)].fires.sum()):,}' for sea in seasons)
     if city == 'Mumbai':   # close-up of the small shares (<5%) in the empty part of the panel
         small = [t for t in top if sh.loc[t].max() < 5]
-        ins = ax.inset_axes([0.58, 0.26, 0.40, 0.42])
+        ins = ax.inset_axes([0.58, 0.16, 0.40, 0.36])
         yy = np.arange(len(small))
         for k, sea in enumerate(seasons):
             ins.barh(yy + (k - 1) * 0.27, sh.loc[small, sea], height=0.27, color=cols[sea], edgecolor='0.3', lw=0.3)

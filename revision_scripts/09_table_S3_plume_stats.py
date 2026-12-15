@@ -12,7 +12,7 @@ for var, lab in [('pm2p5', 'PM$_{2.5}$'), ('co', 'CO')]:
             g = f[(f.city == city) & (f.season == sea)].groupby('state').fires.sum()
             top = ''
             if g.sum() > 0:
-                g = (g / g.sum() * 100).sort_values(ascending=False).head(3)
+                g = (g / g.sum() * 100).sort_values(ascending=False); g = g[g >= 0.5].head(3)
                 top = '; '.join(f"{k.replace(', India','').replace('Ocean/other','ocean/other')} {v:.0f}\\%" for k, v in g.items())
             rows.append([lab, city, sea, len(s), f"{s.dist_km.median():.0f} ({s.dist_km.quantile(.25):.0f}--{s.dist_km.quantile(.75):.0f})",
                          f"{s.fires_under_plume.sum():,.0f}", top])

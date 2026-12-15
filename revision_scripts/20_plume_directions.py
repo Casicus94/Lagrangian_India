@@ -1,7 +1,8 @@
 """Starting sector and distance of the plumes reaching each city on polluted days (Fig. 8; Figs. S20-S24),
 for exactly the same plumes as the lead-lag composites (script 19, data/leadlag_plumes_{var}.csv), so that
-the numbers of plumes in Figs. 8 and 10 agree. As in the notebook: the plume origin is the centroid of the
-plume object at its first time step, and the sector (8 points) is the bearing from the city to that centroid.
+the numbers of plumes in Figs. 8 and 10 agree. The plume origin is the first location of the plume on land
+(centroid of its land cells at the first time step that covers land; script land_origin.py), and the sector
+(8 points) is the bearing from the city to that origin.
     python 20_plume_directions.py pm2p5|pm10|co"""
 import numpy as np, pandas as pd, xarray as xr, sys, pyproj
 from scipy import ndimage
@@ -21,11 +22,13 @@ lab = xr.open_dataset(f'{BASE}/Indian_fires/labels_2013-01-01-2023-12-31_{VAR}_9
 lats, lons = lab.latitude.values, lab.longitude.values
 O = lab.Objects.values; slices = ndimage.find_objects(O)
 LA, LO = np.meshgrid(lats, lons, indexing='ij')
+from land_origin import cell_states, land_origin
+_, LAND = cell_states(LA, LO)
 geod = pyproj.Geod(ellps='WGS84')
 rows = []
 for _, r in pl.iterrows():
-    sl = slices[int(r.object) - 1]; m = O[sl[0].start] == r.object
-    la0, lo0 = LA[m].mean(), LO[m].mean()
+    sl = slices[int(r.object) - 1]
+    la0, lo0, _ = land_origin(O[sl] == r.object, LA[sl[1], sl[2]], LO[sl[1], sl[2]], LAND[sl[1], sl[2]])
     cla, clo = CITIES[r.city]
     az, _, dist = geod.inv(clo, cla, lo0, la0)
     rows.append(dict(city=r.city, season=r.season, object=r.object, lat0=la0, lon0=lo0, dist_km=dist / 1000,

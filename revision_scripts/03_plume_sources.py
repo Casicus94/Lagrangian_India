@@ -1,6 +1,6 @@
 """Plume-based source regions (reviewer 4, comment 6).
 For every tracked CAMS plume object (labels file) that reaches the grid cell of a city we
-store: arrival time, origin (centroid of the object at its first time step), distance/bearing
+store: arrival time, origin (first location of the object on land, see land_origin.py), distance/bearing
 to the city, and the VIIRS fire detections located under the plume footprint between its
 genesis and its arrival (daily union of the 3-hourly object masks). Fires are attributed to
 states/countries using Natural Earth admin-1 polygons. Arrivals are flagged as 'polluted' when the
@@ -29,11 +29,9 @@ fire = fire.sel(latitude=lats, method='nearest').load()  # same orientation as l
 fdays = pd.to_datetime(fire.time.values)
 F = fire.values
 # state label per grid cell
-states = gpd.read_file(os.path.expanduser('~/.local/share/cartopy/shapefiles/natural_earth/cultural/ne_10m_admin_1_states_provinces_lakes.shp'))[['name', 'admin', 'geometry']]
+from land_origin import cell_states, land_origin
 LA, LO = np.meshgrid(lats, lons, indexing='ij')
-pts = gpd.GeoDataFrame(geometry=gpd.points_from_xy(LO.ravel(), LA.ravel()), crs='EPSG:4326')
-j = gpd.sjoin(pts, states, how='left', predicate='within'); j = j[~j.index.duplicated()]
-cellstate = np.where(j['admin'].isna(), 'Ocean/other', j['name'].fillna('') + ', ' + j['admin'].fillna('')).reshape(LA.shape)
+cellstate, LAND = cell_states(LA, LO)   # coastal cells take the nearest state (fires on the coast are not 'ocean')
 geod = pyproj.Geod(ellps='WGS84')
 # CAMS daily city series for polluted flag
 cams_file = {'pm2p5': 'particulate_matter_2.5um_India.nc', 'co': 'carbon_monoxide_India.nc', 'pm10': 'particulate_matter_10um_India.nc'}[VAR]
@@ -60,10 +58,8 @@ for city, (cla, clo) in CITIES.items():
         # area on arrival day (mimics daily window in original code)
         dmask = (times[sl[0]].normalize() == dA)
         if sub[dmask].sum() <= 5: continue
-        # origin = centroid at first time step
-        first = sub[int(np.argmax(alive))]
-        yy, xx = np.nonzero(first)
-        olat = lats[sl[1]][yy].mean(); olon = lons[sl[2]][xx].mean()
+        # origin = first location of the plume on land (centroid of its land cells at the first step that covers land)
+        olat, olon, _ = land_origin(sub, LA[sl[1], sl[2]], LO[sl[1], sl[2]], LAND[sl[1], sl[2]])
         az, _, dist = geod.inv(clo, cla, olon, olat)
         # footprint (daily union) from genesis to arrival
         tt = times[sl[0]]
