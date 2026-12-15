@@ -27,8 +27,10 @@ ax.pcolormesh(lon, lat, Z, norm=LogNorm(0.3, 300), cmap='YlOrRd', transform=ccrs
 for city, sea, col, (la0, lo0) in [('Delhi', 'ON', '#08306b', (28.61, 77.21)), ('Kolkata', 'DJF', '#3f007d', (22.57, 88.36)), ('Mumbai', 'MAM', '#00635a', (19.08, 72.88))]:
     w = fp[f'{city}_{sea}'].values; LA, LO = np.meshgrid(fp.latitude, fp.longitude, indexing='ij')
     cy, cx = (w * LA).sum() / w.sum(), (w * LO).sum() / w.sum()
-    if city != 'Mumbai':  # Mumbai: fires within ~60 km, too close for an arrow at this scale
-        ax.annotate('', xy=(lo0, la0), xytext=(cx, cy), arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=18), transform=ccrs.PlateCarree())
+    L = np.hypot(cx - lo0, cy - la0)
+    if L < 2.2:  # Mumbai: fires within ~40 km; minimum arrow length, same direction (label says 'near the city')
+        cx, cy = lo0 + (cx - lo0) * 2.2 / L, la0 + (cy - la0) * 2.2 / L
+    ax.annotate('', xy=(lo0, la0), xytext=(cx, cy), arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=18), transform=ccrs.PlateCarree())
     ax.plot(lo0, la0, 'o', ms=9, mfc='cyan', mec='k', transform=ccrs.PlateCarree())
 for c, (la0, lo0) in {'Hyderabad': (17.39, 78.49), 'Bengaluru': (12.97, 77.59), 'Chennai': (13.08, 80.27)}.items():
     ax.plot(lo0, la0, 'o', ms=6, mfc='w', mec='k', transform=ccrs.PlateCarree())
