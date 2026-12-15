@@ -30,8 +30,6 @@ for r, city in enumerate(['Delhi', 'Kolkata', 'Mumbai']):
         ax = fig.add_axes([X0[c], Y0[r], MW, MH], projection=ccrs.PlateCarree())
         ax.set_extent(EXT[city], crs=ccrs.PlateCarree()); ax.set_adjustable('datalim')   # same box for all maps
         ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7'); ax.add_feature(cfeature.COASTLINE, lw=0.4)
-        ax.add_feature(cfeature.BORDERS, lw=0.4, edgecolor='0.3')
-        ax.add_geometries(ind, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.25)
         Z = fp[f'{city}_{sea}'].where(fp[f'{city}_{sea}'] > 0)
         pc = ax.contourf(fp.longitude, fp.latitude, Z, levels=np.logspace(np.log10(3), np.log10(3000), 31), norm=LogNorm(3, 3000), cmap='YlOrRd', extend='max', transform=ccrs.PlateCarree())  # smooth, as all maps
         a = arr[(arr.city == city) & (arr.season == sea)]
@@ -66,7 +64,7 @@ for r, city in enumerate(['Delhi', 'Kolkata', 'Mumbai']):
     nf = '; '.join(f'{sea} {int(st[(st.city == city) & (st.season == sea)].fires.sum()):,}' for sea in seasons)
     if city == 'Mumbai':   # close-up of the small shares (<5%) in the empty part of the panel
         small = [t for t in top if sh.loc[t].max() < 5]
-        ins = ax.inset_axes([0.58, 0.16, 0.40, 0.36])
+        ins = ax.inset_axes([0.58, 0.15, 0.40, 0.25])
         yy = np.arange(len(small))
         for k, sea in enumerate(seasons):
             ins.barh(yy + (k - 1) * 0.27, sh.loc[small, sea], height=0.27, color=cols[sea], edgecolor='0.3', lw=0.3)

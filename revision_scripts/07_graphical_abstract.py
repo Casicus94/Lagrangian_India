@@ -22,7 +22,7 @@ fig.text(0.012, 0.955, 'Fires, transported plumes and urban air quality in six I
 fig.text(0.012, 0.905, 'VIIRS active fires  +  CAMS reanalysis  +  CPCB stations  +  object-based Lagrangian plume tracking', fontsize=10, color='0.3')
 # (a)
 ax = fig.add_axes([0.0, 0.04, 0.36, 0.82], projection=ccrs.PlateCarree()); ax.set_extent([67, 97, 7, 36])
-ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7'); ax.add_feature(cfeature.COASTLINE, lw=0.5); ax.add_feature(cfeature.BORDERS, lw=0.4)
+ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7'); ax.add_feature(cfeature.COASTLINE, lw=0.5)
 ax.pcolormesh(lon, lat, Z, norm=LogNorm(0.3, 300), cmap='YlOrRd', transform=ccrs.PlateCarree(), shading='nearest')
 for city, sea, col, (la0, lo0) in [('Delhi', 'ON', '#08306b', (28.61, 77.21)), ('Kolkata', 'DJF', '#3f007d', (22.57, 88.36)), ('Mumbai', 'MAM', '#00635a', (19.08, 72.88))]:
     w = fp[f'{city}_{sea}'].values; LA, LO = np.meshgrid(fp.latitude, fp.longitude, indexing='ij')

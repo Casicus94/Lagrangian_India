@@ -1,5 +1,5 @@
 """All maps of the paper and the SI in one style (that of Fig. 1; fires in its yellow-red palette, concentrations and correlations
-in the colours of the first version): pale ocean, Indian state borders, light grid,
+in the colours of the first version): pale ocean, light grid,
 the same city markers, cells drawn as they are (no interpolation or contour labels), and one clear colour bar.
 Fields are computed as in the original notebook (Diagnostics_plumes_India.ipynb), with the corrected fire grid
 (script 18, cells 0-4, are run first).
@@ -42,8 +42,6 @@ def base(ax, left=True, bottom=True):
     ax.set_extent([66, 98, 6, 36.5], crs=PC)
     ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7', zorder=0)
     ax.add_feature(cfeature.COASTLINE, lw=0.5, zorder=3)
-    ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3', zorder=3)
-    ax.add_geometries(STATES, PC, facecolor='none', edgecolor='0.55', lw=0.25, zorder=3)
     for c, (la, lo, mk) in CITIES.items():
         ax.plot(lo, la, mk, ms=6 if mk != '*' else 8, mfc='k' if c in ('Delhi', 'Kolkata') else 'w', mec='k', mew=0.8, transform=PC, zorder=5)
     gl = ax.gridlines(draw_labels=True, lw=0.2, color='0.5', alpha=0.5, xlocs=range(70, 100, 10), ylocs=range(10, 40, 10))

@@ -185,8 +185,6 @@ for i, tmp in enumerate(seasons):
     ax.contour(tmp.longitude, tmp.latitude, np.where(np.nan_to_num(tmp.values.astype(float)) > 0, gaussian_filter(np.nan_to_num(tmp.values.astype(float)), sigma=0.8), np.nan), levels=[1, 10, 30],
                colors='0.2', linewidths=[0.35, 0.6, 0.8], transform=ccrs.PlateCarree(), zorder=2)
     ax.add_feature(cfeature.COASTLINE, lw=0.5, zorder=2)
-    ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3', zorder=2)
-    ax.add_geometries(ind_states, ccrs.PlateCarree(), facecolor='none', edgecolor='0.55', lw=0.25, zorder=2)
     for c, (la, lo, mk) in CITIES.items():
         ax.plot(lo, la, mk, ms=7 if mk != '*' else 9, mfc='k' if c in ('Delhi', 'Kolkata') else 'w', mec='k', mew=0.9,
                 transform=ccrs.PlateCarree(), zorder=3, label=c if i == 0 else None)

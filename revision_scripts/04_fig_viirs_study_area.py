@@ -23,10 +23,8 @@ ax = fig.add_subplot(gsp[0], projection=ccrs.PlateCarree())
 ax.set_extent([66, 98, 6, 36.5])
 ax.add_feature(cfeature.OCEAN, facecolor='#eef3f7', zorder=0)
 ax.add_feature(cfeature.COASTLINE, lw=0.5)
-ax.add_feature(cfeature.BORDERS, lw=0.5, edgecolor='0.3')
 shp = shpreader.Reader(shpreader.natural_earth('10m', 'cultural', 'admin_1_states_provinces_lakes'))
 ind = [r.geometry for r in shp.records() if r.attributes['admin'] == 'India']
-ax.add_geometries(ind, ccrs.PlateCarree(), facecolor='none', edgecolor='0.6', lw=0.25)
 pc = ax.pcolormesh(lon, lat, Z, norm=LogNorm(0.3, 300), cmap='YlOrRd', transform=ccrs.PlateCarree(), shading='nearest')
 for c, (la, lo, mk) in CITIES.items():
     ax.plot(lo, la, mk, ms=8, mfc='k' if c in ('Delhi', 'Kolkata') else 'w', mec='k', transform=ccrs.PlateCarree())
