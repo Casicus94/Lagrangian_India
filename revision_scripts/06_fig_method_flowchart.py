@@ -36,7 +36,7 @@ box(0.5, 24, 21, 16, 'CAMS reanalysis', 'surface PM$_{2.5}$, PM$_{10}$, CO\n3-ho
 box(0.5, 2, 21, 16, 'Surface stations (CPCB)', 'PM$_{2.5}$, PM$_{10}$, CO\n6 cities, 6–8 stations each\n2017–2023\nQC: ≥ 75% valid data', DATA)
 # processing
 box(25.5, 47, 23, 10, 'Fire gridding', 'detections → nearest CAMS cell\n→ daily hotspot counts', PROC)
-box(25.5, 23.5, 23, 19.5, 'Plume tracking', '1. 97th-percentile threshold\n    → binary plume mask\n2. distance transform\n3. plume cores: local maxima\n    (10 cells × 10 time steps)\n4. watershed segmentation\n    → labelled 3-D plume objects', PROC, align='left')
+box(25.5, 23.5, 23, 19.5, 'Plume tracking', '1. 97th-percentile threshold\n    → binary plume mask\n2. distance transform\n3. plume cores: local maxima\n    (10 cells × 10 time steps)\n4. watershed segmentation\n    → labeled 3-D plume objects', PROC, align='left')
 box(25.5, 12, 23, 9.5, 'Evaluation of CAMS', 'daily values, 2023: RMSE, MB,\nNMB, R, IOA, FAC2, HIT, FAR, POC', PROC)
 box(25.5, 2, 23, 8, 'Polluted days', 'station daily mean above the\nseason-specific 80th percentile', PROC)
 # diagnostics

@@ -190,7 +190,7 @@ for i, tmp in enumerate(seasons):
     for c, (la, lo, mk) in CITIES.items():
         ax.plot(lo, la, mk, ms=7 if mk != '*' else 9, mfc='k' if c in ('Delhi', 'Kolkata') else 'w', mec='k', mew=0.9,
                 transform=ccrs.PlateCarree(), zorder=3, label=c if i == 0 else None)
-    gl = ax.gridlines(draw_labels=True, lw=0.2, color='0.5', alpha=0.5)
+    gl = ax.gridlines(draw_labels=True, lw=0.2, color='0.5', alpha=0.5, xlocs=range(70, 100, 10), ylocs=range(10, 40, 10))
     gl.top_labels = gl.right_labels = False
     if i in (0, 1): gl.bottom_labels = False
     if i in (1, 3): gl.left_labels = False
