@@ -45,7 +45,7 @@ mon = pd.read_csv(f'{R}/data/viirs_type0_monthly_counts.csv').groupby('month').n
 ds = xr.open_dataset(f'{BASE}/Indian_fires/Data_pollutants/particulate_matter_2.5um_India.nc').pm2p5
 ax2 = fig.add_axes([0.405, 0.16, 0.225, 0.64])
 ax2.bar(mon.index, mon.values, color='#fdae6b', label='VIIRS fire detections')
-ax2.set_ylabel('Fire detections per month (×10$^3$)'); ax2.set_xticks(range(1, 13)); ax2.set_xticklabels(list('JFMAMJJASOND'))
+ax2.set_ylabel('Fire detections per month (×10$^3$)'); ax2.set_xticks(range(1, 13)); ax2.set_xticklabels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], rotation=90)
 ax3 = ax2.twinx()
 for city, (la0, lo0), col in [('Delhi', (28.61, 77.21), '#08306b'), ('Kolkata', (22.57, 88.36), '#7a0177'), ('Mumbai', (19.08, 72.88), '#00635a')]:
     s = ds.sel(latitude=la0, longitude=lo0, method='nearest').to_series() * 1e9

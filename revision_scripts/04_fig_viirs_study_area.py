@@ -47,7 +47,7 @@ ax2 = fig.add_subplot(gsp[1])
 mm = mon.groupby('month').n.agg(['mean', 'min', 'max'])
 ax2.bar(mm.index, mm['mean'] / 1e3, color='#d95f02', alpha=0.85, label='Mean 2013–2023')
 ax2.errorbar(mm.index, mm['mean'] / 1e3, yerr=[(mm['mean'] - mm['min']) / 1e3, (mm['max'] - mm['mean']) / 1e3], fmt='none', ecolor='k', lw=0.8, capsize=2, label='Min–max of individual years')
-ax2.set_xticks(range(1, 13)); ax2.set_xticklabels(list('JFMAMJJASOND'))
+ax2.set_xticks(range(1, 13)); ax2.set_xticklabels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], rotation=90)
 ax2.set_ylabel('Detections per month (×10$^3$, whole domain)')
 for x0, x1, lab, col in [(0.5, 2.5, 'DJF', '#c6dbef'), (2.5, 5.5, 'MAM', '#fdd0a2'), (5.5, 9.5, 'JJAS', '#c7e9c0'), (9.5, 11.5, 'ON', '#fcbba1'), (11.5, 12.5, '', '#c6dbef')]:
     ax2.axvspan(x0, x1, color=col, alpha=0.35, zorder=0)
