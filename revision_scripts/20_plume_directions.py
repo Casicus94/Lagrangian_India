@@ -41,9 +41,11 @@ print(cnt.to_string()); print(d.groupby(['city', 'season']).dist_km.median().rou
 cities = [c for c in CITIES if c in d.city.unique()]
 vmax = cnt.values.max()
 fig = plt.figure(figsize=(9, 2.6 * int(np.ceil(len(cities) / 2))))
-gs = GridSpec(int(np.ceil(len(cities) / 2)), 2, figure=fig, hspace=0.35, wspace=0.35, left=0.06, right=0.86)
+gs = GridSpec(int(np.ceil(len(cities) / 2)), 4, figure=fig, hspace=0.35, wspace=0.7, left=0.06, right=0.86)
 for i, c in enumerate(cities):
-    ax = fig.add_subplot(gs[i])
+    row, col = divmod(i, 2)
+    last_alone = (i == len(cities) - 1) and len(cities) % 2 == 1   # odd number of cities: centre the last panel
+    ax = fig.add_subplot(gs[row, 1:3] if last_alone else gs[row, 2 * col:2 * col + 2])
     M = cnt.loc[c].reindex(SEAS, fill_value=0) if c in cnt.index.get_level_values(0) else pd.DataFrame(0, SEAS, CARD)
     hm = sns.heatmap(M.values, square=True, annot=True, fmt='g', linewidths=1.2, cmap='RdYlBu_r', vmin=0, vmax=vmax,
                      yticklabels=SEAS, xticklabels=CARD, cbar=False, ax=ax)
